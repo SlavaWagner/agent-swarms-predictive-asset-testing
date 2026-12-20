@@ -137,29 +137,24 @@ program
         default: current.customerId || ''
       });
 
-      const developerToken = await input({
-        message: 'Google Ads Developer Token:',
-        default: current.developerToken || ''
+      const loginCustomerId = await input({
+        message: 'Google Ads Login Customer ID (MCC / Manager Account, optional):',
+        default: current.loginCustomerId || ''
       });
 
       const clientId = await input({
-        message: 'Google OAuth2 Client ID:',
+        message: 'Google Cloud OAuth2 Client ID:',
         default: current.clientId || ''
       });
 
       const clientSecret = await input({
-        message: 'Google OAuth2 Client Secret:',
+        message: 'Google Cloud OAuth2 Client Secret:',
         default: current.clientSecret || ''
       });
 
       const refreshToken = await input({
         message: 'Google OAuth2 Refresh Token:',
         default: current.refreshToken || ''
-      });
-
-      const loginCustomerId = await input({
-        message: 'Google Ads Login Customer ID (MCC / Manager Account, optional):',
-        default: current.loginCustomerId || ''
       });
 
       const geminiApiKey = await input({
@@ -180,11 +175,11 @@ program
       saveConfig({
         ...current,
         customerId,
-        developerToken,
+        loginCustomerId,
         clientId,
         clientSecret,
         refreshToken,
-        loginCustomerId,
+        googleAdsVersion: current.googleAdsVersion || 'v26',
         geminiApiKey,
         defaultTheme,
         defaultUrl

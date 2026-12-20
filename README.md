@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![AI Framework: Antigravity](https://img.shields.io/badge/AI_Framework-Antigravity_CLI-blue.svg)](https://github.com/SlavaWagner)
-[![Google Ads API: v24](https://img.shields.io/badge/Google_Ads_API-v24-orange.svg)](https://developers.google.com/google-ads/api)
+[![Google Ads API: v26](https://img.shields.io/badge/Google_Ads_API-v26-orange.svg)](https://developers.google.com/google-ads/api)
 [![Node.js Version](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org)
 
 > **Predictive Creative Optimization Prior to Google Ads Launch**  
@@ -93,32 +93,50 @@ Matching the Make.com Agent Swarms scenario, every ad candidate is scrutinized b
 
 ## Authentication & Configuration
 
-The agent connects directly to the Google Ads API (`v24`) and Google Gemini API.
+The agent connects directly to the Google Ads API (`v26`) and Google Gemini API.
 
-### 1. Interactive CLI Setup
+> [!NOTE]
+> **No Developer Token Required:** Google officially retired Google Ads API Developer Tokens on **September 9, 2026**. Neither a Developer Token nor a Google Ads Manager Account (MCC) is required to authenticate.
+
+### 1. Google Cloud Console & OAuth Consent Screen Setup
+1. **Create or select a Google Cloud Project** at [Google Cloud Console](https://console.cloud.google.com/).
+2. **Enable the Google Ads API**: Go to **APIs & Services > Library**, search for **Google Ads API**, and click **Enable**.
+3. **Select an API Access Tier** in **Google Cloud Console > Google Ads API > Overview**:
+   * **Test Access** *(automatic)*: 15,000 operations/day on test accounts.
+   * **Explorer Access**: 2,880 operations/day on live accounts *(usually auto-approved)*.
+   * **Basic Access**: 15,000 operations/day on live accounts *(requires Google Cloud brand verification)*.
+   * **Standard Access**: Unlimited operations/day.
+4. **Configure the OAuth Consent Screen** under **Google Auth Platform** (**Branding / Audience / Data Access**):
+   * Choose **External** or **Internal**, set your App Name and contact emails.
+   * Under **Data Access**, add the scope `https://www.googleapis.com/auth/adwords`.
+   * If set to **External** in **Testing** mode, add your Google Ads email as a **Test User** under **Audience**.
+5. **Create an OAuth 2.0 Client ID** under **Google Auth Platform > Clients** (or **APIs & Services > Credentials**):
+   * Select **Desktop app**, or **Web application** with Authorized redirect URI `http://localhost:8085`.
+   * Copy your **Client ID** (`clientId`) and **Client Secret** (`clientSecret`).
+6. **Configure the CLI** with your `customerId` (and optional `loginCustomerId` only when using an MCC) — no Developer Token needed.
+
+### 2. Interactive CLI Setup
 Run the setup command inside Antigravity:
 ```bash
 predictive-ads setup
 ```
 You will be prompted for:
 * **Google Ads Customer ID**: 10-digit customer account ID (e.g. `123-456-7890`)
-* **Google Ads Developer Token**: Approved Google Ads API developer token
-* **OAuth2 Client ID & Client Secret**: From Google Cloud Console credentials
-* **OAuth2 Refresh Token**: Authorized refresh token for your Google Ads account
 * **Login Customer ID**: Optional Manager Account (MCC) ID
+* **Google Cloud OAuth2 Client ID & Client Secret**: From Google Cloud Console credentials
+* **OAuth2 Refresh Token**: Authorized refresh token for your Google Ads account
 * **Gemini API Key**: For live LLM reasoning and persona calibration
 * **Default Campaign Theme & Landing Page URL**: Fallback grounding context
 
-### 2. Manual Configuration (`config.json`)
+### 3. Manual Configuration (`config.json`)
 Alternatively, configure `config.json` in the project root:
 ```json
 {
   "customerId": "123-456-7890",
-  "developerToken": "YOUR_DEVELOPER_TOKEN",
   "clientId": "YOUR_OAUTH2_CLIENT_ID.apps.googleusercontent.com",
   "clientSecret": "YOUR_OAUTH2_CLIENT_SECRET",
   "refreshToken": "YOUR_OAUTH2_REFRESH_TOKEN",
-  "googleAdsVersion": "v24",
+  "googleAdsVersion": "v26",
   "loginCustomerId": "",
   "geminiApiKey": "YOUR_GEMINI_API_KEY",
   "defaultTheme": "High-Ticket Lead Generation & Asset Testing",
@@ -127,7 +145,7 @@ Alternatively, configure `config.json` in the project root:
 }
 ```
 
-### 3. Token Refresh
+### 4. Token Refresh
 To test or refresh your OAuth2 access token:
 ```bash
 predictive-ads refresh-token
